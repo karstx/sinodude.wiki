@@ -2,7 +2,11 @@ Sinolink is an official SinoWealth USB programmer.
 
 <img width="800" height="800" alt="image" src="https://github.com/user-attachments/assets/953ea5ba-38e1-4754-aa55-bd7a4bc0ffa3" />
 
-## Device Identification
+It is manufactured by SinoWealth and used with their proprietary programming software (ProWriter).
+
+## Hardware
+
+### USB Identification
 
 | Property | Value |
 |----------|-------|
@@ -10,50 +14,26 @@ Sinolink is an official SinoWealth USB programmer.
 | Product ID | `0x5007` |
 | Interface | `0` |
 
-## Power Settings
+### Power Supply
 
-The Sinolink supports three power configurations:
+The Sinolink can provide power to the target device or use external power:
 
-| Setting | Value | Description |
-|---------|-------|-------------|
-| `3v3` | `0x01` | 3.3V internal power |
-| `5v` | `0x02` | 5V internal power |
-| `external` | `0x03` | External power supply |
+| Mode | Value | Description |
+|------|-------|-------------|
+| Internal 3.3V | `0x01` | Programmer supplies 3.3V to target |
+| Internal 5V | `0x02` | Programmer supplies 5V to target |
+| External | `0x03` | Target is powered externally |
 
-## CLI Usage
-
-### Reading Flash
-
-```bash
-sinodude read <output_file> -c sinolink -p <part> -t <power_setting>
-```
-
-Example:
-```bash
-sinodude read firmware.hex -c sinolink -p sh68f90 -t 3v3
-```
-
-### Writing Flash
-
-```bash
-sinodude write <input_file> -c sinolink -p <part> -t <power_setting>
-```
-
-Example:
-```bash
-sinodude write firmware.hex -c sinolink -p sh68f90 -t 5v
-```
-
-## Communication Protocol
+## Protocol
 
 ### Endpoints
 
 | Endpoint | Direction | Purpose |
 |----------|-----------|---------|
-| `0x81` | IN | Bulk read from chip |
-| `0x02` | OUT | Bulk write to chip and configuration |
+| `0x81` | Bulk IN | Read data from target chip |
+| `0x02` | Bulk OUT | Write data and configuration |
 
-### Command Structure
+### Command Packet Structure
 
 Commands are sent as 16-byte packets:
 
@@ -67,13 +47,7 @@ Commands are sent as 16-byte packets:
 | 8-13 | 6 | Reserved |
 | 14-15 | 2 | Length (little-endian) |
 
-### Status Check
-
-The status command (request `0x40`) returns:
-- `00 00 00 00` - Chip successfully connected
-- `09 11 22 00` or `09 00 00 00` - Chip not connected
-
-## Configuration Payload
+### Configuration Payload
 
 A 1024-byte configuration payload is sent during initialization:
 
@@ -89,21 +63,32 @@ A 1024-byte configuration payload is sent during initialization:
 | 181-185 | 5 | Part number |
 | 1008-1013 | 6 | Timestamp (BCD format) |
 
+### Status Check
+
+The status command (request `0x40`) returns:
+
+| Response | Meaning |
+|----------|---------|
+| `00 00 00 00` | Chip connected successfully |
+| `09 11 22 00` | Chip not connected |
+| `09 00 00 00` | Chip not connected |
+
+### Device Information
+
+The device provides firmware information including:
+- Firmware build date (BCD format: YYYYMMDDHHMMSS)
+- Version number (major.minor)
+- Serial number
+
 ## Flash Operations
 
-### Reading
+| Operation | Page Size |
+|-----------|-----------|
+| Read | 64 bytes |
+| Write | 1024 bytes |
 
-Flash is read in 64-byte pages. The entire flash contents are returned as a single buffer.
+Write operations include status verification after each page.
 
-### Writing
+## Official Software
 
-Flash is written in 1024-byte pages with status verification after each page.
-
-## Limitations
-
-- The Sinolink programmer may not work correctly with all chip variants due to limited public documentation
-- Only read and write operations are currently supported (no standalone erase command)
-
-## See Also
-
-- [sinodude-serial](sinodude-serial) - Alternative Arduino-based programmer with more features
+The Sinolink is designed to work with SinoWealth's proprietary ProWriter software, which is available only for Windows.
