@@ -1,5 +1,7 @@
 Sinolink is an official SinoWealth USB programmer.
 
+<img width="800" height="800" alt="image" src="https://github.com/user-attachments/assets/953ea5ba-38e1-4754-aa55-bd7a4bc0ffa3" />
+
 ## Device Identification
 
 | Property | Value |
