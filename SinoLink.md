@@ -1,6 +1,4 @@
-# Sinolink
-
-Sinolink is the official SinoWealth USB programmer supported by sinodude. It is a commercial device used for programming SinoWealth 8051 microcontrollers.
+Sinolink is an official SinoWealth USB programmer.
 
 ## Device Identification
 
